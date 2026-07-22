@@ -1,7 +1,8 @@
 from django.db import models
 from django.utils.text import slugify
+from django.contrib.auth.models import AbstractUser
 
-class Smartphone(models.Model):
+class Smart(AbstractUser):
     brand = models.CharField(max_length=100)
     model = models.CharField(max_length=100)
     ram = models.PositiveIntegerField()
