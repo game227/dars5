@@ -1,5 +1,8 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
+from rest_framework.response import Response
+from rest_framework import status
+from rest_framework_simplejwt.tokens import RefreshToken
 
 Smart = get_user_model()
 
@@ -17,4 +20,35 @@ class RegisterSerializer(serializers.ModelSerializer):
             password=validated_data['password']
         )
         return user
-    
+
+
+
+class LoginSerializer(serializers.Serializer):
+    username=serializers.CharField()
+    password=serializers.CharField(wride_only=True)
+
+    def post(self,attrs):
+        username=attrs.data.get('username')
+        password=attrs.data.get('password')
+
+        smart=Smart.objects.filter(username=username,password=password)
+
+        if smart is None:
+            return Response({'error':'Invalid credentials'},status=status.HTTP_401_UNAUTHORIZED)
+
+
+class RefreshTokenSerializer(serializers.Serializer):
+    refresh=serializers.CharField()
+
+    def validate(self, attrs):
+        refresh_token=attrs.get('refresh')
+
+        try:
+            token=RefreshToken(refresh_token)
+            return {
+                'access':str(token.access_token)
+            }
+        except Exception:
+            raise serializers.ValidationError('Invalid refresh token')
+
+
